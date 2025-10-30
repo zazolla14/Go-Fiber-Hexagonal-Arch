@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package product;
+option go_package = "./proto";
+
+service ProductService {
+    rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+    rpc EditProduct(EditProductRequest) returns (EditProductResponse);
+    rpc DeleteProduct(DeleteProductRequest) returns (DeleteProductResponse);
+    rpc GetProductById(GetProductByIdRequest) returns (GetProductByIdResponse);
+    rpc GetProductList(GetProductListRequest) returns (GetProductListResponse);
+}
+
+message Product {
+    string id = 1;
+    string code = 2;
+    string name = 3;
+    string status = 4;
+    int64 created_at = 5;
+    int64 created_by = 6;
+    int64 updated_at = 7;
+    int64 updated_by = 8;
+    int64 deleted_at = 9;
+    int64 deleted_by = 10;
+}
+
+message CreateProductRequest {
+    string code = 1;
+    string name = 2;
+    string status = 3;
+}
+
+message CreateProductResponse {
+    Product product = 1;
+}
+
+message EditProductRequest {
+    string id = 1;
+    string code = 2;
+    string name = 3;
+    string status = 4;
+}
+
+message EditProductResponse {
+    Product product = 1;
+}
+
+message DeleteProductRequest {
+    string id = 1;
+}
+
+message DeleteProductResponse {
+    string message = 1;
+}
+
+message GetProductByIdRequest {
+    string id = 1;
+}
+
+message GetProductByIdResponse {
+    Product product = 1;
+}
+
+message GetProductListRequest {
+    string keyword = 1;
+    string status = 2;
+    string sort_field = 3;
+    string sort_direction = 4;
+    int64 page = 5;
+    int64 limit = 6;
+}
+
+message GetProductListResponse {
+    repeated Product products = 1;
+    MetaData metadata = 2;
+}
+
+message MetaData {
+    int64 total = 1;
+    int64 limit = 2;
+    int64 page = 3;
+    int64 total_page = 4;
+}

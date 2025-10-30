@@ -1,0 +1,141 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rpc
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: rpc
+  template:
+    metadata:
+      labels:
+        app: rpc
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: rpc
+          image: alfarady/boilerplate-rpc:latest
+          ports:
+            - containerPort: 50000
+              name: grpc
+              protocol: TCP
+          livenessProbe:
+            exec:
+              command:
+                - /bin/grpc_health_probe
+                - -addr=:50000
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          readinessProbe:
+            exec:
+              command:
+                - /bin/grpc_health_probe
+                - -addr=:50000
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          env:
+            - name: APP_ENV
+              value: "local"
+            - name: APP_REST_FIBER_PORT
+              value: "4000"
+            - name: APP_REST_NATIVE_PORT
+              value: "4001"
+            - name: APP_GRPC_PORT
+              value: "50000"
+            - name: APP_READ_TIMEOUT
+              value: "30s"
+            - name: APP_WRITE_TIMEOUT
+              value: "30s"
+            - name: APP_GRACEFUL_TIMEOUT
+              value: "30s"
+            - name: APP_NAME
+              value: "boilerplate"
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: APP_LOG_LEVEL
+              value: "0"
+            - name: OTEL_HOST
+              value: "lgtm.default.svc.cluster.local"
+            - name: OTEL_PORT
+              value: "4317"
+            - name: DB_PROTOCOL
+              value: "mongodb"
+            - name: DB_ADDRESS
+              value: "mongodb.default.svc.cluster.local:27017"
+            - name: DB_NAME
+              value: "edot_boilerplate_development"
+            - name: DB_USERNAME
+              value: "edot"
+            - name: DB_PASSWORD
+              value: "edot"
+            - name: DB_MAX_CONN_OPEN
+              value: "10"
+            - name: DB_MAX_CONN_IDLE
+              value: "10"
+            - name: DB_MAX_CONN_LIFETIME
+              value: "6000s"
+            - name: DB_PRODUCT_COLLECTION
+              value: "product"
+            - name: DB_OPTION
+              value: ""
+            - name: REDIS_DB
+              value: "0"
+            - name: REDIS_HOST
+              value: "redis.default.svc.cluster.local"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_USERNAME
+              value: ""
+            - name: REDIS_PASSWORD
+              value: ""
+            - name: REDIS_ENABLE_TLS
+              value: "false"
+            - name: RABBIT_PROTOCOL
+              value: "amqp"
+            - name: RABBIT_HOST
+              value: "rabbitmq.default.svc.cluster.local"
+            - name: RABBIT_PORT
+              value: "5672"
+            - name: RABBIT_USERNAME
+              value: "guest"
+            - name: RABBIT_PASSWORD
+              value: "guest"
+            - name: RABBIT_CREATE_PRODUCT_WORKER
+              value: "1"
+            - name: RABBIT_EDIT_PRODUCT_WORKER
+              value: "1"
+            - name: RABBIT_DELETE_PRODUCT_WORKER
+              value: "1"
+            - name: RABBIT_BULK_CREATE_PRODUCT_WORKER
+              value: "1"
+            - name: ACCOUNT_CENTER_HOST
+              value: "https://cronus-dev.edot.id"
+            - name: ACCOUNT_CENTER_CLIENT_ID
+              value: "guest"
+            - name: ACCOUNT_CENTER_CLIENT_SECRET
+              value: "guest"
+            - name: GRPC_PRODUCT_HOST
+              value: "rpc.default.svc.cluster.local:50000"
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 10"] # Give time for connections to drain
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rpc
+spec:
+  selector:
+    app: rpc
+  ports:
+    - protocol: TCP
+      port: 50000
+      targetPort: 50000

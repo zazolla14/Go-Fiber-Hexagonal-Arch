@@ -1,0 +1,4 @@
+vendor
+.env
+coverage.out
+build/_output/
